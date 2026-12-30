@@ -1,0 +1,101 @@
+﻿{
+    "CreatedUtc":  "2026-12-30T03:19:25.8902389Z",
+    "Files":  [
+                  {
+                      "Path":  "rexruntime.dll",
+                      "Existed":  true,
+                      "Backup":  "0.bak",
+                      "SHA256":  "9B8C4564ADFD31D6E6523AEE934CCAF5213B00E87840614AFEC5354B0C47F2DB"
+                  },
+                  {
+                      "Path":  "rexgpu-xenos.dll",
+                      "Existed":  true,
+                      "Backup":  "1.bak",
+                      "SHA256":  "414F097D88D88BF7458CC9AB337ACEE0D2A70BC1C7353CDB27C3CD215B6EE2E9"
+                  },
+                  {
+                      "Path":  "Launch Skate 2 - DX11 Diagnostics.cmd",
+                      "Existed":  false,
+                      "Backup":  "2.bak",
+                      "SHA256":  null
+                  },
+                  {
+                      "Path":  "Launch Skate 2 - DX11 FSR.cmd",
+                      "Existed":  false,
+                      "Backup":  "3.bak",
+                      "SHA256":  null
+                  },
+                  {
+                      "Path":  "Launch Skate 2 - DX11 Optimized.cmd",
+                      "Existed":  false,
+                      "Backup":  "4.bak",
+                      "SHA256":  null
+                  },
+                  {
+                      "Path":  "Launch Skate 2 - DX11 Performance.cmd",
+                      "Existed":  false,
+                      "Backup":  "5.bak",
+                      "SHA256":  null
+                  },
+                  {
+                      "Path":  "Launch Skate 2 - DX11.cmd",
+                      "Existed":  false,
+                      "Backup":  "6.bak",
+                      "SHA256":  null
+                  },
+                  {
+                      "Path":  "Launch Skate 2 - DX12.cmd",
+                      "Existed":  false,
+                      "Backup":  "7.bak",
+                      "SHA256":  null
+                  },
+                  {
+                      "Path":  "Launch Skate 2 - GTX 570 Baseline.cmd",
+                      "Existed":  false,
+                      "Backup":  "8.bak",
+                      "SHA256":  null
+                  },
+                  {
+                      "Path":  "Launch Skate 2 - GTX 570 FSR.cmd",
+                      "Existed":  false,
+                      "Backup":  "9.bak",
+                      "SHA256":  null
+                  },
+                  {
+                      "Path":  "Launch Skate 2 - GTX 570 Optimized.cmd",
+                      "Existed":  false,
+                      "Backup":  "10.bak",
+                      "SHA256":  null
+                  },
+                  {
+                      "Path":  "Launch Skate 2 - GTX 570 v0.2.cmd",
+                      "Existed":  false,
+                      "Backup":  "11.bak",
+                      "SHA256":  null
+                  },
+                  {
+                      "Path":  "scripts\\Benchmark-Skate2.ps1",
+                      "Existed":  false,
+                      "Backup":  "12.bak",
+                      "SHA256":  null
+                  },
+                  {
+                      "Path":  "scripts\\Check-Skate2Runtime.ps1",
+                      "Existed":  true,
+                      "Backup":  "13.bak",
+                      "SHA256":  "DD4B43320EB390C6FBDD9B6CD6319260AAFCC9BF052F045F7FDA015E94C92E29"
+                  },
+                  {
+                      "Path":  "scripts\\Compare-Skate2Benchmarks.ps1",
+                      "Existed":  false,
+                      "Backup":  "14.bak",
+                      "SHA256":  null
+                  },
+                  {
+                      "Path":  "scripts\\Launch-Skate2.ps1",
+                      "Existed":  true,
+                      "Backup":  "15.bak",
+                      "SHA256":  "393EC4234A8812ED83C952D6C82449D80BC190A57FA43FB9CE17AD7A22FA07EA"
+                  }
+              ]
+}

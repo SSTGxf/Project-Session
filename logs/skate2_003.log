@@ -1,0 +1,97 @@
+[2026-12-29 19:23:29.451] [info] [core] [t44320] Automatic high-performance GPU selection: DXGI adapter 0
+[2026-12-29 19:23:29.451] [info] [core] [t44320] Skate 2 frame-rate mode: unlimited (guest refresh 60.000000 Hz; clocks unchanged)
+[2026-12-29 19:23:29.451] [warning] [core] [t44320] Skate 2 mode unlimited is experimental: higher-rate simulation, replay, animation and audio timing remain under validation.
+[2026-12-29 19:23:29.452] [info] [sys] [t44320] GPU plugin 'xenos': graphics backend 'd3d11'
+[2026-12-29 19:23:29.472] [info] [gpu] [t44320] DXGI adapter: AMD Radeon RX 6950 XT (vendor 0x1002, device 0x73A5)
+[2026-12-29 19:23:29.506] [info] [gpu] [t44320] Direct3D 11 device:
+* Feature level: 11_1
+* Driver: 32.0.21045.35002
+* Dedicated video memory: 16337 MB
+* Stencil reference output from pixel shaders: yes
+* Debug layer: no
+* Driver command lists: no (emulated)
+* Driver concurrent creates: yes
+* R10G10B10A2_UNORM typed UAV store: yes
+* DXGI 1.2 factory: yes
+[2026-12-29 19:23:29.572] [info] [core] [t44320] D3D11Presenter: 1920x1080 FLIP_DISCARD swap chain with tearing, awaitable
+[2026-12-29 19:23:29.572] [info] [sys] [t44320] Guest memory arena mapped: virtual base 0x0000000100000000, physical base 0x0000000200000000
+[2026-12-29 19:23:29.621] [info] [core] [t44320] Function table initialized for module: code=82310000-82D09958, image=82000000-82F10000
+[2026-12-29 19:23:29.642] [info] [gpu] [t28320] D3D11RenderTargetCache: host render targets, 2x2 resolution scale, native 2x MSAA, stencil transfers in one pass (SV_StencilRef), optimizations: clear,overwrite,lazy,stencil,known,batching,extent,resolve,shaders,memory,direct,readahead,cbuffers,prewarm,repeat
+[2026-12-29 19:23:29.674] [info] [gpu] [t28320] Constant buffers: one buffer, bound partially
+[2026-12-29 19:23:30.127] [warning] [core] [t44320] SDL GameControllerDB: file 'gamecontrollerdb.txt' does not exist.
+[2026-12-29 19:23:30.127] [info] [core] [t44320] SDL input driver initialized successfully
+[2026-12-29 19:23:30.229] [info] [core] [t44320] Graphics setting async_shader_compilation=false
+[2026-12-29 19:23:30.229] [info] [core] [t44320] Graphics setting readback_resolve=none
+[2026-12-29 19:23:30.229] [info] [core] [t44320] Graphics setting readback_memexport=true
+[2026-12-29 19:23:30.229] [info] [core] [t44320] Graphics setting readback_memexport_fast=true
+[2026-12-29 19:23:30.229] [info] [core] [t44320] Graphics setting clear_memory_page_state=true
+[2026-12-29 19:23:30.229] [info] [core] [t44320] Graphics setting render_target_path_d3d12=rov
+[2026-12-29 19:23:30.229] [info] [core] [t44320] Graphics setting vsync=true
+[2026-12-29 19:23:30.229] [info] [core] [t44320] Graphics setting video_mode_refresh_rate=60.000000
+[2026-12-29 19:23:30.229] [info] [core] [t44320] Graphics setting d3d12_present_idleclean_sync=true
+[2026-12-29 19:23:30.229] [info] [core] [t44320] Graphics setting skate2_frame_rate=unlimited
+[2026-12-29 19:23:30.229] [info] [core] [t44320] Graphics setting resolution_scale=1
+[2026-12-29 19:23:30.229] [info] [core] [t44320] Graphics setting draw_resolution_scale_x=2
+[2026-12-29 19:23:30.229] [info] [core] [t44320] Graphics setting draw_resolution_scale_y=2
+[2026-12-29 19:23:30.229] [info] [core] [t44320] Initializing shader storage for title 4541087F...
+[2026-12-29 19:23:30.330] [warning] [krnl] [t44556] [NtCreateFile] FAILED: path='d:\data\audio\french\' -> 0xc000000f
+[2026-12-29 19:23:30.330] [warning] [fs] [t44556] VFS: 'dlcbig:\data\audio\french\' -> [no device]
+[2026-12-29 19:23:30.330] [error] [fs] [t44556] ResolvePath(dlcbig:\data\audio\french\) failed - device not found
+[2026-12-29 19:23:30.330] [info] [gpu] [t44556] SetInterruptCallback(823A67B8, 40002980)
+[2026-12-29 19:23:30.391] [info] [core] [t44556] SDL OnControllerDeviceAdded: "Xbox One Controller", JoystickType(1), GameControllerType(3), VendorID(0x045E), ProductID(0x02FF)
+[2026-12-29 19:23:30.391] [info] [core] [t44556] SDL OnControllerDeviceAdded: connection order 0, device 1.
+[2026-12-29 19:23:30.457] [warning] [krnl] [t44556] IoDismountVolumeByFileHandle(0xf800020c) - stub
+[2026-12-29 19:23:30.457] [warning] [krnl] [t44556] IoDismountVolumeByFileHandle(0xf800020c) - stub
+[2026-12-29 19:23:30.569] [info] [apu] [t41976] audio endpoint 'Headphones (2- MOMENTUM 4)': 2 ch, 48000 Hz, format 0x8120; submitting 2 ch
+[2026-12-29 19:23:30.569] [info] [apu] [t41976] audio output routing: follows system default
+[2026-12-29 19:23:30.569] [info] [gpu] [t28320] Long frame 9 at 0.0 s: 77.8 ms, usually 0.3. CPU: draws 0.2 (uploads 0.0, first draws of pipelines 0.0, creating textures 0.0, loading them 0.0, creating render targets 0.0, transfers 0.0), resolves 0.0, swap 0.3, waiting for the game 77.2, for the queue 0.0. 1 uploads of 0.0 MB, 0 pipelines, 0 textures, 1 textures loaded, 0 shaders
+[2026-12-29 19:23:30.587] [warning] [krnl] [t41976] [NtCreateFile] FAILED: path='d:\data\scene\' -> 0xc000000f
+[2026-12-29 19:23:30.676] [warning] [krnl] [t41976] [NtCreateFile] FAILED: path='d:\data\scene\' -> 0xc000000f
+[2026-12-29 19:23:30.979] [info] [gpu] [t28320] Long frame 17 at 0.2 s: 361.5 ms, usually 0.6. CPU: draws 208.4 (uploads 0.2, first draws of pipelines 0.0, creating textures 16.8, loading them 0.8, creating render targets 58.0, transfers 1.8), resolves 6.0, swap 51.4, waiting for the game 94.7, for the queue 0.0. 5 uploads of 0.2 MB, 17 pipelines, 9 textures, 20 textures loaded, 20 shaders
+[2026-12-29 19:23:34.345] [info] [gpu] [t28320] D3D11RenderTargetCache: Destroyed RT @ 0t, <16t>, 4xMSAA, k_8_8_8_8, not used for 1263 frames
+[2026-12-29 19:23:34.778] [info] [gpu] [t28320] Long frame 1390 at 4.2 s: 161.3 ms, usually 2.5. CPU: draws 51.0 (uploads 0.0, first draws of pipelines 0.0, creating textures 0.3, loading them 0.5, creating render targets 0.1, transfers 0.6), resolves 2.6, swap 106.8, waiting for the game 0.0, for the queue 0.0. 4 uploads of 0.0 MB, 5 pipelines, 3 textures, 22 textures loaded, 6 shaders
+[2026-12-29 19:23:34.927] [info] [gpu] [t28320] Long frame 1392 at 4.3 s: 137.7 ms, usually 2.9. CPU: draws 95.5 (uploads 84.7, first draws of pipelines 0.0, creating textures 1.2, loading them 1.5, creating render targets 0.0, transfers 0.5), resolves 0.9, swap 0.3, waiting for the game 0.0, for the queue 0.0. 28 uploads of 1.6 MB, 5 pipelines, 19 textures, 47 textures loaded, 7 shaders
+[2026-12-29 19:23:35.646] [info] [gpu] [t28320] Long frame 1486 at 5.0 s: 224.2 ms, usually 5.0. CPU: draws 216.3 (uploads 203.7, first draws of pipelines 0.0, creating textures 1.9, loading them 0.9, creating render targets 0.0, transfers 0.9), resolves 0.6, swap 1.3, waiting for the game 2.1, for the queue 0.0. 93 uploads of 6.9 MB, 1 pipelines, 43 textures, 69 textures loaded, 2 shaders
+[2026-12-29 19:23:36.234] [warning] [krnl] [t44556] [NtCreateFile] FAILED: path='d:\data\content\recipe\createacharacter\' -> 0xc000000f
+[2026-12-29 19:23:36.251] [warning] [krnl] [t28920] [NtCreateFile] FAILED: path='d:\data\fe\source\controls\button_item2.rx2' -> 0xc000000f
+[2026-12-29 19:23:36.251] [warning] [krnl] [t28920] [NtCreateFile] FAILED: path='d:\data\fe\source\controls\button_menu.rx2' -> 0xc000000f
+[2026-12-29 19:23:38.319] [info] [gpu] [t28320] Long frame 1760 at 7.8 s: 51.1 ms, usually 8.3. CPU: draws 35.1 (uploads 3.2, first draws of pipelines 0.0, creating textures 0.0, loading them 0.4, creating render targets 0.0, transfers 0.5), resolves 0.5, swap 0.3, waiting for the game 1.1, for the queue 0.0. 35 uploads of 1.7 MB, 0 pipelines, 0 textures, 30 textures loaded, 0 shaders
+[2026-12-29 19:23:46.334] [info] [gpu] [t28320] D3D11RenderTargetCache: Destroyed RT @ 0t, <15t>, 2xMSAA, k_8_8_8_8, not used for 1233 frames
+[2026-12-29 19:23:46.334] [info] [gpu] [t28320] D3D11RenderTargetCache: Destroyed RT @ 0t, <15t>, 4xMSAA, k_8_8_8_8, not used for 1233 frames
+[2026-12-29 19:23:50.026] [info] [gpu] [t28320] Long frame 2830 at 18.1 s: 1434.1 ms, usually 9.7. CPU: draws 1383.3 (uploads 1214.3, first draws of pipelines 0.0, creating textures 15.0, loading them 8.7, creating render targets 0.0, transfers 2.4), resolves 0.7, swap 0.3, waiting for the game 0.0, for the queue 0.0. 387 uploads of 39.4 MB, 17 pipelines, 428 textures, 452 textures loaded, 29 shaders
+[2026-12-29 19:23:50.237] [info] [gpu] [t28320] Long frame 2832 at 19.6 s: 193.0 ms, usually 10.6. CPU: draws 183.9 (uploads 158.3, first draws of pipelines 0.0, creating textures 3.7, loading them 1.8, creating render targets 0.0, transfers 0.2), resolves 0.4, swap 0.2, waiting for the game 0.0, for the queue 0.0. 93 uploads of 6.8 MB, 1 pipelines, 88 textures, 112 textures loaded, 1 shaders
+[2026-12-29 19:23:51.324] [warning] [krnl] [t41976] [NtCreateFile] FAILED: path='d:\data\content\global_locators\' -> 0xc000000f
+[2026-12-29 19:23:54.659] [info] [gpu] [t28320] Long frame 2981 at 24.0 s: 190.5 ms, usually 29.4. CPU: draws 180.5 (uploads 152.0, first draws of pipelines 0.0, creating textures 0.9, loading them 0.9, creating render targets 0.0, transfers 0.3), resolves 0.4, swap 0.3, waiting for the game 0.0, for the queue 0.0. 15 uploads of 4.1 MB, 4 pipelines, 18 textures, 43 textures loaded, 5 shaders
+[2026-12-29 19:23:55.137] [warning] [krnl] [t33828] [NtCreateFile] FAILED: path='rmcsave:\24.H' -> 0xc000000f
+[2026-12-29 19:23:55.137] [warning] [krnl] [t33828] [NtCreateFile] FAILED: path='rmcsave:\24.B' -> 0xc000000f
+[2026-12-29 19:23:55.255] [warning] [krnl] [t30008] [NtCreateFile] FAILED: path='d:\data\scene\' -> 0xc000000f
+[2026-12-29 19:23:55.314] [warning] [krnl] [t30008] [NtCreateFile] FAILED: path='d:\data\scene\' -> 0xc000000f
+[2026-12-29 19:23:55.476] [warning] [krnl] [t44556] [NtCreateFile] FAILED: path='d:\data\fe\languages\english\' -> 0xc000000f
+[2026-12-29 19:23:55.526] [warning] [krnl] [t44556] [NtCreateFile] FAILED: path='d:\data\fe\subtitles\' -> 0xc000000f
+[2026-12-29 19:23:55.559] [warning] [krnl] [t44556] [NtCreateFile] FAILED: path='d:\data\content\global_locators\' -> 0xc000000f
+[2026-12-29 19:24:00.347] [info] [gpu] [t28320] Long frame 3331 at 29.8 s: 128.0 ms, usually 16.8. CPU: draws 121.9 (uploads 104.9, first draws of pipelines 0.0, creating textures 1.3, loading them 0.8, creating render targets 0.0, transfers 0.6), resolves 0.4, swap 0.2, waiting for the game 0.0, for the queue 0.0. 18 uploads of 3.8 MB, 2 pipelines, 14 textures, 40 textures loaded, 2 shaders
+[2026-12-29 19:24:03.490] [warning] [krnl] [t28920] [NtCreateFile] FAILED: path='d:\data\fe\source\controls\highlight_slider' -> 0xc000000f
+[2026-12-29 19:24:03.491] [warning] [krnl] [t28920] [NtCreateFile] FAILED: path='d:\data\fe\source\controls\highlight_selector' -> 0xc000000f
+[2026-12-29 19:24:04.677] [info] [gpu] [t28320] Long frame 3680 at 33.9 s: 316.8 ms, usually 11.9. CPU: draws 311.1 (uploads 285.8, first draws of pipelines 0.0, creating textures 1.4, loading them 1.4, creating render targets 0.0, transfers 0.3), resolves 0.4, swap 0.5, waiting for the game 0.0, for the queue 0.0. 45 uploads of 5.2 MB, 12 pipelines, 27 textures, 52 textures loaded, 15 shaders
+[2026-12-29 19:24:13.282] [info] [gpu] [t28320] Long frame 4856 at 39.6 s: 3208.6 ms, usually 4.3. CPU: draws 3184.1 (uploads 3026.8, first draws of pipelines 0.0, creating textures 44.3, loading them 29.4, creating render targets 0.0, transfers 0.6), resolves 0.4, swap 0.2, waiting for the game 0.1, for the queue 0.0. 966 uploads of 84.9 MB, 6 pipelines, 1440 textures, 1468 textures loaded, 12 shaders
+[2026-12-29 19:24:14.185] [info] [gpu] [t28320] Long frame 4868 at 42.9 s: 854.6 ms, usually 4.4. CPU: draws 680.3 (uploads 486.0, first draws of pipelines 0.0, creating textures 5.3, loading them 3.6, creating render targets 0.0, transfers 0.3), resolves 0.3, swap 0.3, waiting for the game 0.0, for the queue 0.0. 238 uploads of 10.6 MB, 15 pipelines, 250 textures, 270 textures loaded, 16 shaders
+[2026-12-29 19:24:16.097] [info] [gpu] [t28320] Long frame 4921 at 45.5 s: 152.3 ms, usually 31.4. CPU: draws 33.6 (uploads 0.3, first draws of pipelines 0.0, creating textures 0.2, loading them 0.3, creating render targets 0.0, transfers 0.6), resolves 0.2, swap 0.4, waiting for the game 0.0, for the queue 0.0. 16 uploads of 0.7 MB, 2 pipelines, 7 textures, 29 textures loaded, 3 shaders
+[2026-12-29 19:24:16.166] [info] [gpu] [t28320] Long frame 4922 at 45.6 s: 68.8 ms, usually 33.0. CPU: draws 31.7 (uploads 0.1, first draws of pipelines 0.0, creating textures 0.0, loading them 0.2, creating render targets 0.0, transfers 0.3), resolves 0.2, swap 0.3, waiting for the game 0.0, for the queue 0.0. 7 uploads of 0.2 MB, 2 pipelines, 1 textures, 22 textures loaded, 3 shaders
+[2026-12-29 19:24:20.479] [info] [gpu] [t28320] Long frame 5009 at 49.9 s: 160.3 ms, usually 51.1. CPU: draws 41.2 (uploads 0.1, first draws of pipelines 0.0, creating textures 0.0, loading them 0.2, creating render targets 0.0, transfers 0.6), resolves 0.2, swap 0.3, waiting for the game 0.0, for the queue 0.0. 8 uploads of 0.3 MB, 2 pipelines, 0 textures, 22 textures loaded, 2 shaders
+[2026-12-29 19:24:23.017] [info] [gpu] [t28320] Long frame 5058 at 52.4 s: 122.0 ms, usually 48.9. CPU: draws 110.9 (uploads 0.5, first draws of pipelines 0.0, creating textures 0.2, loading them 0.2, creating render targets 0.0, transfers 0.2), resolves 0.2, swap 0.4, waiting for the game 0.0, for the queue 0.0. 9 uploads of 0.3 MB, 1 pipelines, 3 textures, 25 textures loaded, 2 shaders
+[2026-12-29 19:24:24.545] [info] [gpu] [t28320] Long frame 5105 at 53.9 s: 168.3 ms, usually 31.8. CPU: draws 157.5 (uploads 0.4, first draws of pipelines 0.0, creating textures 0.3, loading them 0.4, creating render targets 0.0, transfers 0.7), resolves 0.5, swap 0.2, waiting for the game 0.0, for the queue 0.0. 25 uploads of 0.7 MB, 1 pipelines, 12 textures, 34 textures loaded, 2 shaders
+[2026-12-29 19:24:28.287] [info] [gpu] [t28320] Long frame 5196 at 57.6 s: 191.6 ms, usually 47.1. CPU: draws 176.1 (uploads 104.3, first draws of pipelines 0.0, creating textures 0.6, loading them 1.0, creating render targets 0.0, transfers 0.3), resolves 0.3, swap 0.9, waiting for the game 0.0, for the queue 0.0. 11 uploads of 1.3 MB, 3 pipelines, 4 textures, 26 textures loaded, 5 shaders
+[2026-12-29 19:24:32.274] [info] [gpu] [t28320] Long frame 5292 at 61.7 s: 162.3 ms, usually 42.7. CPU: draws 148.5 (uploads 0.1, first draws of pipelines 0.0, creating textures 0.0, loading them 0.2, creating render targets 0.0, transfers 0.3), resolves 0.2, swap 0.3, waiting for the game 0.0, for the queue 0.0. 6 uploads of 0.2 MB, 1 pipelines, 1 textures, 21 textures loaded, 1 shaders
+[2026-12-29 19:24:56.798] [info] [gpu] [t28320] D3D11RenderTargetCache: Destroyed RT @ 0t, <29t>, 4xMSAA, k_8_8_8_8, not used for 1222 frames
+[2026-12-29 19:24:56.798] [info] [gpu] [t28320] D3D11RenderTargetCache: Destroyed RT @ 1024t, <29t>, 4xMSAA, kD24S8, not used for 1222 frames
+[2026-12-29 19:24:56.798] [info] [gpu] [t28320] D3D11RenderTargetCache: Destroyed RT @ 1024t, <8t>, 1xMSAA, k_8_8_8_8, not used for 1223 frames
+[2026-12-29 19:25:25.458] [warning] [krnl] [t28920] [NtCreateFile] FAILED: path='d:\data\fe\source\screens\starthub\starthubmenu' -> 0xc000000f
+[2026-12-29 19:25:25.458] [warning] [krnl] [t28920] [NtCreateFile] FAILED: path='d:\data\fe\source\controls\challenge_info' -> 0xc000000f
+[2026-12-29 19:25:25.459] [warning] [krnl] [t28920] [NtCreateFile] FAILED: path='d:\data\fe\source\controls\image_renderer' -> 0xc000000f
+[2026-12-29 19:25:27.125] [warning] [krnl] [t28920] [NtCreateFile] FAILED: path='d:\data\fe\source\controls\highlight_selector' -> 0xc000000f
+[2026-12-29 19:25:31.641] [warning] [krnl] [t28920] [NtCreateFile] FAILED: path='d:\data\fe\source\screens\starthub\starthubmenu' -> 0xc000000f
+[2026-12-29 19:25:31.642] [warning] [krnl] [t28920] [NtCreateFile] FAILED: path='d:\data\fe\source\controls\challenge_info' -> 0xc000000f
+[2026-12-29 19:25:31.642] [warning] [krnl] [t28920] [NtCreateFile] FAILED: path='d:\data\fe\source\controls\image_renderer' -> 0xc000000f
+[2026-12-29 19:25:36.455] [info] [core] [t44320] Window closing, shutting down...
+[2026-12-29 19:25:36.457] [info] [core] [t40076] Execution complete
+[2026-12-29 19:25:36.656] [info] [core] [t44320] Title terminated; hard-exiting process.
