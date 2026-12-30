@@ -70,6 +70,7 @@ jobs:
           Copy-Item ..\runtime\TEST.md,LICENSE,THIRD_PARTY_NOTICES.md,reports\abi.json $kit.FullName
           Copy-Item licenses $kit.FullName -Recurse
           Copy-Item tools\rexglue-sdk-source\LICENSE (Join-Path $kit.FullName 'ReXGlue-LICENSE')
+          $readobj = (Resolve-Path "tools/llvm-20.1.8/bin/llvm-readobj.exe").Path
           Set-Location $kit.FullName
           Get-FileHash *.dll | ForEach-Object { "$($_.Hash)  $(Split-Path $_.Path -Leaf)" } | Set-Content SHA256.txt -Encoding ascii
           python -c "import ctypes as c, pathlib as p; root=p.Path.cwd(); gpu=c.WinDLL(str(root/'rexgpu-xenos.dll'),winmode=0x900); runtime=c.WinDLL(str(root/'rexruntime.dll'),winmode=0x900); print('Loaded both DLLs:',gpu._handle,runtime._handle)"
