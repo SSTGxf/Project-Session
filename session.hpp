@@ -27,6 +27,7 @@ enum Kind : uint32_t { hello=1, welcome, pose, leave };
 constexpr uint32_t version = 0x50530001;
 
 class Peer {
+    friend class Relay;
 #ifdef _WIN32
     using Handle = SOCKET;
     static constexpr Handle invalid = INVALID_SOCKET;

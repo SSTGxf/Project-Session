@@ -14,3 +14,16 @@ jobs:
       - run: cmake --build build --config Release
       - run: ctest --test-dir build -C Release --output-on-failure
       - run: python -m unittest test_callers
+      - name: Stage Windows test kit
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory kit
+          Copy-Item build/Release/SessionServer.exe,SelfTest.cmd,SelfTest.ps1,SERVER.md kit
+          ./kit/SelfTest.ps1
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Windows'
+        with:
+          name: SessionServer-Windows-x64
+          path: kit/
+          if-no-files-found: error

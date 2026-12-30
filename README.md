@@ -1,5 +1,6 @@
 # Project Session
 
+See [Windows relay self-test](SERVER.md) and [in-game diagnostic instructions](runtime/TEST.md). These are independent tests. Neither provides playable online Free Skate.
 Two-player private Free Skate research for [Skate 2 Recomp](https://github.com/SSTGxf/Skate-2-DX11-Backend-/tree/d3d11-backend). The intended entry point is the existing EA Nation menu, relabeled Multiplayer. Host, Join and Leave should stay in-game across DX11 and DX12.
 
 **Developer prototype only.** The C++20 library exchanges synthetic poses over UDP. It has no game hooks, original game protocol support, remote skater rendering, session discovery or internet relay. No game files are included. Room and player IDs filter packets but provide no authentication or encryption. Use loopback or an isolated trusted test LAN only. Do not forward ports.
