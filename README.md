@@ -36,3 +36,16 @@ The report groups selected networking and user symbols by SDK export, stub or un
 4. Verify two separate Windows PCs, both renderers, clean leave and offline save integrity before a playable release. Internet testing also requires authenticated transport and a connectivity plan.
 
 The test protocol uses nine big-endian 32-bit words (version, room, sender, type, sequence and four float bit patterns). It is independent of EA services. The host reserves a slot on hello. A welcome lets the joiner send poses. Join retries every 250 ms, pose sends are capped near 30 Hz and inactivity expires after five seconds. A dropped leave falls back to timeout.
+
+## Locate possible callers in an existing Windows build
+
+With Python 3.9+ installed, open PowerShell at the Skate 2 source root and adjust the sibling Project-Session path as needed.
+
+```powershell
+python ..\Project-Session\callers.py .\skate2\generated\default | Out-File -Encoding utf8 session-callers.tsv
+python ..\Project-Session\audit.py .\skate2\generated\default .\tools\rexglue-sdk-source | Out-File -Encoding utf8 session-imports.tsv
+```
+
+These reports contain symbol names and locations. Neither command sends anything over the network. The first report lists candidate direct calls and possible parents across translation units. It recognizes common generated signatures and single-line calls with ctx and base. Macros, indirect calls, named wrappers and unusual formatting can hide edges. A parent is a possible trace point, never proof of a menu callback or gameplay behavior. Confirm candidates by comparing runtime events during offline Free Skate and selection of EA Nation.
+
+Reference build layout comes from [the game manifest](https://github.com/SSTGxf/Skate-2-DX11-Backend-/blob/d3d11-backend/skate2/skate2_manifest.toml). The generated directory is ignored by the fork. The manifest's Skate2PresentationInterval hook is for rendering and is unrelated to multiplayer.
