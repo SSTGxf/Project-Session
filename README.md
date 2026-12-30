@@ -49,3 +49,5 @@ python ..\Project-Session\audit.py .\skate2\generated\default .\tools\rexglue-sd
 These reports contain symbol names and locations. Neither command sends anything over the network. The first report lists candidate direct calls and possible parents across translation units. It recognizes common generated signatures and single-line calls with ctx and base. Macros, indirect calls, named wrappers and unusual formatting can hide edges. A parent is a possible trace point, never proof of a menu callback or gameplay behavior. Confirm candidates by comparing runtime events during offline Free Skate and selection of EA Nation.
 
 Reference build layout comes from [the game manifest](https://github.com/SSTGxf/Skate-2-DX11-Backend-/blob/d3d11-backend/skate2/skate2_manifest.toml). The generated directory is ignored by the fork. The manifest's Skate2PresentationInterval hook is for rendering and is unrelated to multiplayer.
+
+[Native session call map and runtime gaps](docs/session-map.md)
