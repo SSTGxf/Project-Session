@@ -72,19 +72,16 @@ jobs:
           Copy-Item tools\rexglue-sdk-source\LICENSE (Join-Path $kit.FullName 'ReXGlue-LICENSE')
           Set-Location $kit.FullName
           Get-FileHash *.dll | ForEach-Object { "$($_.Hash)  $(Split-Path $_.Path -Leaf)" } | Set-Content SHA256.txt -Encoding ascii
-          Add-Type -TypeDefinition @'
-          using System;
-          using System.Runtime.InteropServices;
-          public static class PairCheck {
-            [DllImport("kernel32.dll", CharSet=CharSet.Unicode, SetLastError=true)]
-            public static extern IntPtr LoadLibraryEx(string file, IntPtr reserved, uint flags);
-            [DllImport("kernel32.dll", CharSet=CharSet.Unicode)]
-            public static extern IntPtr GetModuleHandle(string file);
+          python -c "import ctypes as c, pathlib as p; root=p.Path.cwd(); gpu=c.WinDLL(str(root/'rexgpu-xenos.dll'),winmode=0x900); runtime=c.WinDLL(str(root/'rexruntime.dll'),winmode=0x900); print('Loaded both DLLs:',gpu._handle,runtime._handle)"
+          if ($LASTEXITCODE -ne 0) { throw 'Windows failed to load the matched pair' }
+          $exports = & $readobj --coff-exports .\rexgpu-xenos.dll
+          $imports = & $readobj --coff-imports .\rexruntime.dll
+          $symbols = @($exports | ForEach-Object { if ($_ -match 'Name: (\?GetStatistics@D3D11Fsr@\S+)') { $Matches[1] } })
+          if (!$symbols.Count) { throw 'Missing D3D11Fsr GetStatistics export' }
+          $symbols | ForEach-Object { Write-Host "Verified export $_" }
+          foreach ($line in $imports) {
+            if ($line -match 'Symbol: (\?GetStatistics@D3D11Fsr@\S+)' -and $Matches[1] -notin $symbols) { throw "Mismatched import $line" }
           }
-          '@
-          $handle = [PairCheck]::LoadLibraryEx((Resolve-Path .\rexruntime.dll).Path,[IntPtr]::Zero,0x900)
-          if ($handle -eq [IntPtr]::Zero) { throw "Runtime load failed: $([Runtime.InteropServices.Marshal]::GetLastWin32Error())" }
-          if ([PairCheck]::GetModuleHandle((Resolve-Path .\rexgpu-xenos.dll).Path) -eq [IntPtr]::Zero) { throw 'Packaged GPU DLL was not loaded' }
           Write-Host 'Matched runtime and GPU DLL loaded from diagnostic-kit'
       - uses: actions/upload-artifact@v4
         with:
