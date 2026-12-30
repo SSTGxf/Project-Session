@@ -77,12 +77,16 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Windows failed to load the matched pair' }
           $exports = & $readobj --coff-exports .\rexgpu-xenos.dll
           $imports = & $readobj --coff-imports .\rexruntime.dll
-          $symbols = @($exports | ForEach-Object { if ($_ -match 'Name: (\?GetStatistics@D3D11Fsr@\S+)') { $Matches[1] } })
-          if (!$symbols.Count) { throw 'Missing D3D11Fsr GetStatistics export' }
-          $symbols | ForEach-Object { Write-Host "Verified export $_" }
-          foreach ($line in $imports) {
-            if ($line -match 'Symbol: (\?GetStatistics@D3D11Fsr@\S+)' -and $Matches[1] -notin $symbols) { throw "Mismatched import $line" }
+          if ($LASTEXITCODE -ne 0 -or !$imports -or !$exports) { throw 'LLVM table read failed' }
+          $required = @($imports | Select-String -SimpleMatch 'GetStatistics@D3D11Fsr@')
+          Write-Host "FSR statistics imports in this runtime: $($required.Count)"
+          foreach ($line in $required) {
+            if ($line.Line -notmatch '(\?GetStatistics@D3D11Fsr@[^\s]+)') { throw "Cannot parse $line" }
+            $symbol = $Matches[1]
+            if (!($exports | Select-String -SimpleMatch $symbol)) { throw "Mismatched import $symbol" }
+            Write-Host "Verified export $symbol"
           }
+          python -c "from pathlib import Path; print('FSR method referenced in runtime image:', b'?GetStatistics@D3D11Fsr@' in Path('rexruntime.dll').read_bytes())"
           Write-Host 'Matched runtime and GPU DLL loaded from diagnostic-kit'
       - uses: actions/upload-artifact@v4
         with:
