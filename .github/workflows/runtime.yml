@@ -59,13 +59,35 @@ jobs:
           if (-not $directory) { throw 'No skate2.exe in the release.' }
           $readobj = Resolve-Path 'tools\llvm-20.1.8\bin\llvm-readobj.exe'
           .\scripts\Test-Skate2RuntimeABI.ps1 -ReferenceDirectory $directory -RebuiltDirectory tools\rexglue-sdk-source\out\win-amd64\Release -ApplicationPath (Join-Path $directory 'skate2.exe') -LLVMReadObject $readobj -AllowAdditionalExports -ReportPath reports\abi.json
+      - name: Stage and load the exact diagnostic pair
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $kit = New-Item -ItemType Directory -Path diagnostic-kit
+          $bin = 'tools\rexglue-sdk-source\out\win-amd64\Release'
+          foreach ($dll in @('rexruntime.dll', 'rexgpu-xenos.dll')) {
+            Copy-Item (Join-Path $bin $dll) $kit.FullName
+          }
+          Copy-Item ..\runtime\TEST.md,LICENSE,THIRD_PARTY_NOTICES.md,reports\abi.json $kit.FullName
+          Copy-Item licenses $kit.FullName -Recurse
+          Copy-Item tools\rexglue-sdk-source\LICENSE (Join-Path $kit.FullName 'ReXGlue-LICENSE')
+          Set-Location $kit.FullName
+          Get-FileHash *.dll | ForEach-Object { "$($_.Hash)  $(Split-Path $_.Path -Leaf)" } | Set-Content SHA256.txt -Encoding ascii
+          Add-Type -TypeDefinition @'
+          using System;
+          using System.Runtime.InteropServices;
+          public static class PairCheck {
+            [DllImport("kernel32.dll", CharSet=CharSet.Unicode, SetLastError=true)]
+            public static extern IntPtr LoadLibraryEx(string file, IntPtr reserved, uint flags);
+            [DllImport("kernel32.dll", CharSet=CharSet.Unicode)]
+            public static extern IntPtr GetModuleHandle(string file);
+          }
+          '@
+          $handle = [PairCheck]::LoadLibraryEx((Resolve-Path .\rexruntime.dll).Path,[IntPtr]::Zero,0x900)
+          if ($handle -eq [IntPtr]::Zero) { throw "Runtime load failed: $([Runtime.InteropServices.Marshal]::GetLastWin32Error())" }
+          if ([PairCheck]::GetModuleHandle((Resolve-Path .\rexgpu-xenos.dll).Path) -eq [IntPtr]::Zero) { throw 'Packaged GPU DLL was not loaded' }
+          Write-Host 'Matched runtime and GPU DLL loaded from diagnostic-kit'
       - uses: actions/upload-artifact@v4
         with:
-          name: Session-Diagnostic-Runtime
-          path: |
-            fork/tools/rexglue-sdk-source/out/win-amd64/Release/rexruntime.dll
-            fork/reports/abi.json
-            runtime/TEST.md
-            fork/tools/rexglue-sdk-source/LICENSE
+          name: Session-Diagnostic-Matched-Pair
+          path: fork/diagnostic-kit/
           if-no-files-found: error
-
