@@ -1,3 +1,19 @@
+diff --git a/include/rex/system/xam/user_profile.h b/include/rex/system/xam/user_profile.h
+index ec37017..e11c5b7 100644
+--- a/include/rex/system/xam/user_profile.h
++++ b/include/rex/system/xam/user_profile.h
+@@ -218,7 +218,10 @@ class UserProfile {
+ 
+   uint64_t xuid() const { return xuid_; }
+   std::string name() const { return name_; }
+-  uint32_t signin_state() const { return 1; }
++  // 2 = signed in to LIVE. Skate 2's LIVE gate (sub_82C806B8) requires
++  // XamUserGetSigninState(0) == 2 to enable the Xbox Live / EA Nation menus;
++  // returning 1 made every menu item grey out with error 1245.
++  uint32_t signin_state() const { return 2; }
+   uint32_t type() const { return 1 | 2; /* local | online profile? */ }
+ 
+   void set_kernel_state(KernelState* ks) { kernel_state_ = ks; }
 diff --git a/src/kernel/xam/apps/xgi_app.cpp b/src/kernel/xam/apps/xgi_app.cpp
 index 2b222da..7190ad8 100644
 --- a/src/kernel/xam/apps/xgi_app.cpp
