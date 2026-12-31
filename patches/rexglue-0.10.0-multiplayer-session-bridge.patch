@@ -1,0 +1,264 @@
+diff --git a/src/kernel/xam/apps/xgi_app.cpp b/src/kernel/xam/apps/xgi_app.cpp
+index 2b222da..7190ad8 100644
+--- a/src/kernel/xam/apps/xgi_app.cpp
++++ b/src/kernel/xam/apps/xgi_app.cpp
+@@ -108,7 +108,7 @@ X_HRESULT XgiApp::DispatchMessageSync(uint32_t message, uint32_t buffer_ptr,
+       uint32_t session_info_ptr = memory::load_and_swap<uint32_t>(buffer + 20);
+       uint32_t nonce_ptr = memory::load_and_swap<uint32_t>(buffer + 24);
+ 
+-      REXKRNL_DEBUG(
++      REXKRNL_INFO(
+           "XGISessionCreateImpl({:08X}, {:08X}, {}, {}, {:08X}, {:08X}, "
+           "{:08X})",
+           session_ptr, flags, num_slots_public, num_slots_private, user_xuid, session_info_ptr,
+@@ -122,7 +122,7 @@ X_HRESULT XgiApp::DispatchMessageSync(uint32_t message, uint32_t buffer_ptr,
+       uint32_t flags = memory::load_and_swap<uint32_t>(buffer + 4);
+       uint64_t session_nonce = memory::load_and_swap<uint64_t>(buffer + 8);
+ 
+-      REXKRNL_DEBUG("XGISessionDelete({:08X}, {:08X}, {:016X})", obj_ptr, flags, session_nonce);
++      REXKRNL_INFO("XGISessionDelete({:08X}, {:08X}, {:016X})", obj_ptr, flags, session_nonce);
+ 
+       return X_E_SUCCESS;
+     }
+@@ -135,9 +135,9 @@ X_HRESULT XgiApp::DispatchMessageSync(uint32_t message, uint32_t buffer_ptr,
+       uint32_t private_slots_array = memory::load_and_swap<uint32_t>(buffer + 16);
+       bool is_local = xuid_array_ptr == 0;
+ 
+-      REXKRNL_DEBUG("{}({:08X}, {}, {}, {:08X}, {:08X})",
+-                    is_local ? "XGISessionJoinLocal" : "XGISessionJoinRemote", session_ptr,
+-                    user_count, xuid_array_ptr, user_index_array, private_slots_array);
++      REXKRNL_INFO("{}({:08X}, {}, {}, {:08X}, {:08X})",
++                   is_local ? "XGISessionJoinLocal" : "XGISessionJoinRemote", session_ptr,
++                   user_count, xuid_array_ptr, user_index_array, private_slots_array);
+       return X_E_SUCCESS;
+     }
+     case 0x000B0014: {
+@@ -147,7 +147,7 @@ X_HRESULT XgiApp::DispatchMessageSync(uint32_t message, uint32_t buffer_ptr,
+       uint32_t flags = memory::load_and_swap<uint32_t>(buffer + 4);
+       uint64_t session_nonce = memory::load_and_swap<uint64_t>(buffer + 8);
+ 
+-      REXKRNL_DEBUG("XSessionStart({:08X}, {:08X}, {:016X})", obj_ptr, flags, session_nonce);
++      REXKRNL_INFO("XSessionStart({:08X}, {:08X}, {:016X})", obj_ptr, flags, session_nonce);
+ 
+       return X_STATUS_SUCCESS;
+     }
+diff --git a/src/kernel/xam/xam_net.cpp b/src/kernel/xam/xam_net.cpp
+index 58e36a4..514f5f9 100644
+--- a/src/kernel/xam/xam_net.cpp
++++ b/src/kernel/xam/xam_net.cpp
+@@ -12,6 +12,7 @@
+ // Disable warnings about unused parameters for kernel functions
+ #pragma GCC diagnostic ignored "-Wunused-parameter"
+ 
++#include <atomic>
+ #include <cstring>
+ 
+ #if REX_PLATFORM_MAC
+@@ -435,12 +436,49 @@ struct XnAddrStatus {
+   static const uint32_t XNET_GET_XNADDR_TROUBLESHOOT = 0x00008000;
+ };
+ 
++//===========================================================================
++// Multiplayer session bridge.
++//
++// The game decides whether to offer its Xbox Live / multiplayer menus by
++// polling the network status functions below, and how many players are present
++// from the session roster. The app-level transport
++// (skate2/src/multiplayer/mp_service.cpp) drives this state through the
++// exported C ABI functions below, so the in-game menus reflect the real UDP
++// session instead of the always-offline stubs. WINDOWS_EXPORT_ALL_SYMBOLS
++// exports rex_mp_set_online / rex_mp_set_peer from rexruntime.dll.
++//===========================================================================
++namespace mp_bridge {
++std::atomic<int> online{0};         // 1 = report "connected to online service"
++std::atomic<int> remote_present{0}; // 1 = a remote peer is connected
++std::atomic<uint32_t> remote_id{0}; // remote peer id within the room
++}  // namespace mp_bridge
++
++extern "C" {
++void rex_mp_set_online(int value) {
++  mp_bridge::online.store(value, std::memory_order_relaxed);
++}
++void rex_mp_set_peer(int present, uint32_t id) {
++  mp_bridge::remote_present.store(present, std::memory_order_relaxed);
++  mp_bridge::remote_id.store(id, std::memory_order_relaxed);
++}
++}  // extern "C"
++
+ u32 NetDll_XNetGetTitleXnAddr_entry(u32 caller, ppc_ptr_t<XNADDR> addr_ptr) {
+-  // Just return a loopback address atm.
++  // Report the loopback address as the local interface. When the app-level
++  // multiplayer transport reports an active session, also advertise an online
++  // address and the online/gateway/DNS flags so the game enables its Live and
++  // multiplayer menus instead of treating the title as offline.
+   addr_ptr->ina.s_addr = htonl(INADDR_LOOPBACK);
+-  addr_ptr->inaOnline.s_addr = 0;
+   addr_ptr->wPortOnline = 0;
+ 
++  const bool online = mp_bridge::online.load(std::memory_order_relaxed) != 0;
++  addr_ptr->inaOnline.s_addr = online ? htonl(INADDR_LOOPBACK) : 0;
++
++  static std::atomic<bool> logged{false};
++  if (!logged.exchange(true)) {
++    REXKRNL_INFO("NetDll_XNetGetTitleXnAddr first call (online={})", online ? 1 : 0);
++  }
++
+   // TODO(gibbed): A proper mac address.
+   // RakNet's 360 version appears to depend on abEnet to create "random" 64-bit
+   // numbers. A zero value will cause RakPeer::Startup to fail. This causes
+@@ -456,7 +494,12 @@ u32 NetDll_XNetGetTitleXnAddr_entry(u32 caller, ppc_ptr_t<XNADDR> addr_ptr) {
+ 
+   std::memset(addr_ptr->abOnline, 0, 20);
+ 
+-  return XnAddrStatus::XNET_GET_XNADDR_STATIC;
++  uint32_t status = XnAddrStatus::XNET_GET_XNADDR_STATIC;
++  if (online) {
++    status |= XnAddrStatus::XNET_GET_XNADDR_ONLINE | XnAddrStatus::XNET_GET_XNADDR_GATEWAY |
++              XnAddrStatus::XNET_GET_XNADDR_DNS;
++  }
++  return status;
+ }
+ 
+ u32 NetDll_XNetGetDebugXnAddr_entry(u32 caller, ppc_ptr_t<XNADDR> addr_ptr) {
+@@ -506,6 +549,13 @@ struct XEthernetStatus {
+ };
+ 
+ u32 NetDll_XNetGetEthernetLinkStatus_entry(u32 caller) {
++  // Advertise an active link only while the multiplayer bridge reports an
++  // online session, so the game's network checks agree with XNetGetTitleXnAddr.
++  if (mp_bridge::online.load(std::memory_order_relaxed)) {
++    return XEthernetStatus::XNET_ETHERNET_LINK_ACTIVE |
++           XEthernetStatus::XNET_ETHERNET_LINK_100MBPS |
++           XEthernetStatus::XNET_ETHERNET_LINK_FULL_DUPLEX;
++  }
+   return 0;
+ }
+ 
+diff --git a/src/kernel/xam/xam_user.cpp b/src/kernel/xam/xam_user.cpp
+index 8778066..44933d1 100644
+--- a/src/kernel/xam/xam_user.cpp
++++ b/src/kernel/xam/xam_user.cpp
+@@ -12,6 +12,7 @@
+ // Disable warnings about unused parameters for kernel functions
+ #pragma GCC diagnostic ignored "-Wunused-parameter"
+ 
++#include <atomic>
+ #include <cstring>
+ 
+ #include <rex/cvar.h>
+@@ -61,6 +62,11 @@ i32 XamUserGetXUID_entry(u32 user_index, u32 type_mask, mapped_u64 xuid_ptr) {
+   } else {
+     result = X_E_INVALIDARG;
+   }
++  static std::atomic<uint32_t> calls{0};
++  if (calls.fetch_add(1) < 8) {
++    REXKRNL_INFO("XamUserGetXUID(user={} mask={}) -> result={} xuid={:016X}", user_index,
++                 type_mask, result, xuid);
++  }
+   *xuid_ptr = xuid;
+   return result;
+ }
+@@ -73,6 +79,10 @@ u32 XamUserGetSigninState_entry(u32 user_index) {
+       signin_state = user_profile->signin_state();
+     }
+   }
++  static std::atomic<uint32_t> calls{0};
++  if (calls.fetch_add(1) < 8) {
++    REXKRNL_INFO("XamUserGetSigninState({}) -> {}", user_index, signin_state);
++  }
+   return signin_state;
+ }
+ 
+@@ -87,6 +97,10 @@ typedef struct {
+ static_assert_size(X_USER_SIGNIN_INFO, 40);
+ 
+ i32 XamUserGetSigninInfo_entry(u32 user_index, u32 flags, ppc_ptr_t<X_USER_SIGNIN_INFO> info) {
++  static std::atomic<uint32_t> calls{0};
++  if (calls.fetch_add(1) < 8) {
++    REXKRNL_INFO("XamUserGetSigninInfo(user={} flags={})", user_index, flags);
++  }
+   if (!info) {
+     return X_E_INVALIDARG;
+   }
+@@ -288,6 +302,11 @@ u32 XamUserReadProfileSettings_entry(u32 title_id, u32 user_index, u32 xuid_coun
+                                      u32 setting_count, mapped_u32 setting_ids,
+                                      mapped_u32 buffer_size_ptr, mapped_void buffer_ptr,
+                                      ppc_ptr_t<XAM_OVERLAPPED> overlapped) {
++  static std::atomic<uint32_t> calls{0};
++  if (calls.fetch_add(1) < 8) {
++    REXKRNL_INFO("XamUserReadProfileSettings(title={:08X} user={} count={})", title_id, user_index,
++                 setting_count);
++  }
+   return XamUserReadProfileSettingsEx(title_id, user_index, xuid_count, xuids, setting_count,
+                                       setting_ids, 0, buffer_size_ptr, buffer_ptr, overlapped);
+ }
+@@ -297,6 +316,11 @@ u32 XamUserReadProfileSettingsEx_entry(u32 title_id, u32 user_index, u32 xuid_co
+                                        mapped_u32 buffer_size_ptr, u32 unk_2,
+                                        mapped_void buffer_ptr,
+                                        ppc_ptr_t<XAM_OVERLAPPED> overlapped) {
++  static std::atomic<uint32_t> calls{0};
++  if (calls.fetch_add(1) < 8) {
++    REXKRNL_INFO("XamUserReadProfileSettingsEx(title={:08X} user={} count={})", title_id,
++                 user_index, setting_count);
++  }
+   return XamUserReadProfileSettingsEx(title_id, user_index, xuid_count, xuids, setting_count,
+                                       setting_ids, unk_2, buffer_size_ptr, buffer_ptr, overlapped);
+ }
+@@ -371,6 +395,11 @@ u32 XamUserWriteProfileSettings_entry(u32 title_id, u32 user_index, u32 setting_
+ }
+ 
+ u32 XamUserCheckPrivilege_entry(u32 user_index, u32 mask, mapped_u32 out_value) {
++  static std::atomic<uint32_t> calls{0};
++  if (calls.fetch_add(1) < 8) {
++    REXKRNL_INFO("XamUserCheckPrivilege(user={} mask={:#x})", user_index, mask);
++  }
++
+   // checking all users?
+   if (user_index != 0xFF) {
+     if (user_index >= 4) {
+@@ -382,8 +411,9 @@ u32 XamUserCheckPrivilege_entry(u32 user_index, u32 mask, mapped_u32 out_value)
+     }
+   }
+ 
+-  // If we deny everything, games should hopefully not try to do stuff.
+-  *out_value = 0;
++  // Grant every privilege. The old deny-all value (0) made games treat the
++  // user as lacking online privileges and grey out their Xbox Live menus.
++  *out_value = 0xFFFFFFFF;
+   return X_ERROR_SUCCESS;
+ }
+ 
+@@ -436,6 +466,15 @@ u32 XamUserGetMembershipTier_entry(u32 user_index) {
+   return 6 /* 6 appears to be Gold */;
+ }
+ 
++u32 XamUserGetMembershipTierFromXUID_entry(u32 xuid_hi, u32 xuid_lo) {
++  static std::atomic<uint32_t> calls{0};
++  if (calls.fetch_add(1) < 8) {
++    REXKRNL_INFO("XamUserGetMembershipTierFromXUID({:08X}{:08X}) -> 6", xuid_hi, xuid_lo);
++  }
++  // Online features require a Gold membership; report Gold for everyone.
++  return 6 /* 6 appears to be Gold */;
++}
++
+ u32 XamUserAreUsersFriends_entry(u32 user_index, u32 unk1, u32 unk2, mapped_u32 out_value,
+                                  u32 overlapped_ptr) {
+   uint32_t are_friends = 0;
+@@ -476,6 +515,7 @@ u32 XamUserAreUsersFriends_entry(u32 user_index, u32 unk1, u32 unk2, mapped_u32
+ }
+ 
+ u32 XamShowSigninUI_entry(u32 unk, u32 unk_mask) {
++  REXKRNL_INFO("XamShowSigninUI({:#x}, {:#x})", unk, unk_mask);
+   // Mask values vary. Probably matching user types? Local/remote?
+ 
+   // To fix game modes that display a 4 profile signin UI (even if playing
+@@ -769,7 +809,8 @@ REX_EXPORT_STUB(__imp__XamUserGetAgeGroup);
+ REX_EXPORT_STUB(__imp__XamUserGetCachedUserFlags);
+ REX_EXPORT_STUB(__imp__XamUserGetDeviceId);
+ REX_EXPORT_STUB(__imp__XamUserGetIndexFromXUID);
+-REX_EXPORT_STUB(__imp__XamUserGetMembershipTierFromXUID);
++REX_EXPORT(__imp__XamUserGetMembershipTierFromXUID,
++           rex::kernel::xam::XamUserGetMembershipTierFromXUID_entry)
+ REX_EXPORT_STUB(__imp__XamUserGetOnlineCountryFromXUID);
+ REX_EXPORT_STUB(__imp__XamUserGetOnlineLanguageFromXUID);
+ REX_EXPORT_STUB(__imp__XamUserGetOnlineXUIDFromOfflineXUID);

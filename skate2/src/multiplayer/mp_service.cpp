@@ -7,6 +7,16 @@
 #include <cmath>
 #include <exception>
 
+// Bridge into rexruntime.dll's session/Live state (implemented in
+// tools/rexglue-sdk-source/src/kernel/xam/xam_net.cpp). The runtime exports
+// these via WINDOWS_EXPORT_ALL_SYMBOLS; declaring them here avoids a header
+// dependency. Calling rex_mp_set_online(1) makes the game's network checks
+// report an online connection so the Xbox Live / multiplayer menus enable.
+extern "C" {
+void rex_mp_set_online(int);
+void rex_mp_set_peer(int, uint32_t);
+}
+
 REXCVAR_DEFINE_STRING(skate2_mp_mode, "off", "Skate 2",
     "Multiplayer session mode: off, host, or join. Host listens on "
     "skate2_mp_port; join connects to skate2_mp_peer. Both peers must use "
@@ -66,6 +76,8 @@ void MultiplayerService::Start() {
   running_ = true;
   joined_ = true;
   status_.store(ServiceStatus::kStarting, std::memory_order_relaxed);
+  // Tell the runtime we have a live session so the game reports "online".
+  rex_mp_set_online(1);
   try {
     thread_ = std::thread([this] { Run(); });
   } catch (const std::exception& e) {
@@ -73,6 +85,7 @@ void MultiplayerService::Start() {
     running_ = false;
     joined_ = false;
     status_.store(ServiceStatus::kError, std::memory_order_relaxed);
+    rex_mp_set_online(0);
   }
 }
 
@@ -103,6 +116,7 @@ void MultiplayerService::Run() {
   } catch (const std::exception& e) {
     REXLOG_ERROR("Multiplayer peer setup failed: {}", e.what());
     status_.store(ServiceStatus::kError, std::memory_order_relaxed);
+    rex_mp_set_online(0);
     return;
   }
   REXLOG_INFO("Multiplayer peer bound to local UDP port {}", peer->port());
@@ -141,15 +155,18 @@ void MultiplayerService::Run() {
         switch (current) {
           case State::connected:
             status_.store(ServiceStatus::kConnected, std::memory_order_relaxed);
+            rex_mp_set_peer(1, peer->remote_id());
             REXLOG_INFO("Multiplayer connected to peer id {} in room {}",
                         peer->remote_id(), room_);
             break;
           case State::timed_out:
             status_.store(ServiceStatus::kTimedOut, std::memory_order_relaxed);
+            rex_mp_set_peer(0, 0);
             REXLOG_WARN("Multiplayer session timed out after 5 s without peer traffic.");
             break;
           case State::closed:
             status_.store(ServiceStatus::kClosed, std::memory_order_relaxed);
+            rex_mp_set_peer(0, 0);
             REXLOG_INFO("Multiplayer session closed (peer left).");
             break;
           default:
@@ -178,6 +195,8 @@ void MultiplayerService::Run() {
     }
     std::this_thread::sleep_for(10ms);
   }
+  rex_mp_set_peer(0, 0);
+  rex_mp_set_online(0);
   REXLOG_INFO("Multiplayer thread exiting (status={}).", int(status_.load()));
 }
 
