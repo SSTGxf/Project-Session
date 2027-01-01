@@ -1187,3 +1187,41 @@ index 8778066..2aa8b04 100644
  REX_EXPORT_STUB(__imp__XamUserGetOnlineCountryFromXUID);
  REX_EXPORT_STUB(__imp__XamUserGetOnlineLanguageFromXUID);
  REX_EXPORT_STUB(__imp__XamUserGetOnlineXUIDFromOfflineXUID);
+diff --git a/src/system/xsocket.cpp b/src/system/xsocket.cpp
+index 2d13ac8..cb5bbff 100644
+--- a/src/system/xsocket.cpp
++++ b/src/system/xsocket.cpp
+@@ -12,6 +12,7 @@
+ #include <cstring>
+ 
+ #include <rex/kernel/xam/module.h>
++#include <rex/logging/macros.h>
+ #include <rex/platform.h>
+ #include <rex/system/kernel_state.h>
+ #include <rex/system/xsocket.h>
+@@ -103,6 +104,14 @@ X_STATUS XSocket::IOControl(uint32_t cmd, uint8_t* arg_ptr) {
+ X_STATUS XSocket::Connect(N_XSOCKADDR* name, int name_len) {
+   int ret = connect(native_handle_, (sockaddr*)name, name_len);
+   if (ret < 0) {
++#if REX_PLATFORM_WIN32
++    int err = WSAGetLastError();
++    REXKRNL_INFO("XSocket::Connect(handle={}, len={}) FAILED: WSA error {}",
++                 (uint32_t)native_handle_, name_len, err);
++#else
++    REXKRNL_INFO("XSocket::Connect(handle={}, len={}) FAILED: errno {}",
++                 (uint32_t)native_handle_, name_len, errno);
++#endif
+     return X_STATUS_UNSUCCESSFUL;
+   }
+ 
+@@ -112,6 +121,10 @@ X_STATUS XSocket::Connect(N_XSOCKADDR* name, int name_len) {
+ X_STATUS XSocket::Bind(N_XSOCKADDR_IN* name, int name_len) {
+   int ret = bind(native_handle_, (sockaddr*)name, name_len);
+   if (ret < 0) {
++#if REX_PLATFORM_WIN32
++    REXKRNL_INFO("XSocket::Bind(handle={}, len={}) FAILED: WSA error {}",
++                 (uint32_t)native_handle_, name_len, WSAGetLastError());
++#endif
+     return X_STATUS_UNSUCCESSFUL;
+   }
+ 
