@@ -26,6 +26,14 @@ Choose **Free Skate** and ride a short line. Open instant replay to review it. W
 
 To compare performance, close the game and revisit the same spot with **Launch Skate 2 - 1x Performance.cmd**. The standard launcher uses 2× rendering with unlimited FPS. Leave VSync enabled because the runtime also uses it for timing.
 
+## Multiplayer (work in progress)
+
+Experimental local two-instance multiplayer lives on the **`bionic/multiplayer-xnl-service-gate`** branch of [SSTGxf/Project-Session](https://github.com/SSTGxf/Project-Session). It runs two copies of the game side by side on one machine — a **host** and a **join** client — using the DX12 backend (the DX11 path can still connect but runs poorly).
+
+**How to run it:** keep two full copies of the game (for example `I:\skate2-host` and `I:\skate2-join`) and start **Launch Multiplayer Host.cmd** in one and **Launch Multiplayer Join.cmd** in the other. The host advertises room 4541; the join client dials `127.0.0.1:27020` on the same room. Both instances share one physical machine over the loopback transport; LAN and public play (e.g. a playit.gg UDP tunnel) are planned next once the local pair connects.
+
+**Where it stands:** the runtime reimplements the Xbox LIVE / XNet surface the game needs, and a set of session-object "force bytes" (`+24` connection handle, `+752` EA-Nation gate, `+754` resolver gate, `+757` EA-connected marker, plus a `-svc` trap-breaker) keep the game's session state machine from stalling. With these in place both instances now reach the machine's **online state (`+onl`)** after an EA Nation sign-in attempt — the first time the state machine has ever gotten there — and the sign-in failure has moved from a generic "Failed to sign in" to "could not be made to EA Nation, please check your network settings". The remaining blocker is that the sign-in caller still times out after ~16 s and resets the machine, so the online state cycles instead of latching; the goal of the next step is a completed local handshake between the two instances. Debug notes in `debug-notes/` track every experiment.
+
 ## Launch profiles
 
 | Profile | When to use it |
