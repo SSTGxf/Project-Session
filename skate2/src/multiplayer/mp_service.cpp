@@ -12,9 +12,12 @@
 // these via WINDOWS_EXPORT_ALL_SYMBOLS; declaring them here avoids a header
 // dependency. Calling rex_mp_set_online(1) makes the game's network checks
 // report an online connection so the Xbox Live / multiplayer menus enable.
+// rex_mp_session_tick() drives the SDK-side session-object telemetry and
+// force-bytes (Skate 3 netcode-revival pattern); it rate-limits internally.
 extern "C" {
 void rex_mp_set_online(int);
 void rex_mp_set_peer(int, uint32_t);
+void rex_mp_session_tick();
 }
 
 REXCVAR_DEFINE_STRING(skate2_mp_mode, "off", "Skate 2",
@@ -149,6 +152,10 @@ void MultiplayerService::Run() {
         local = slot;
 
       peer->tick(local);
+
+      // Session-object telemetry + force-bytes (no-op until the guest session
+      // object exists; rate-limited inside the runtime).
+      rex_mp_session_tick();
 
       const State current = peer->state();
       if (current != last_state) {
