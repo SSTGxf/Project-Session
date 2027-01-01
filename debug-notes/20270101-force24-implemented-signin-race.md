@@ -63,6 +63,29 @@ no longer permanent (it recovers now), but it still fires on every attempt.
    additional force (e.g. re-force on a different cadence or right after
    GetServiceInfo) can close the window.
 
+## UPDATE (same day, ~10:20): trap-breaker + f754=0 lever — machine reaches "+onl"
+- Trap-breaker (state 2/4 + '-' substate -> force +688 "+xbl") fired 47x on the
+  join instance but the resolver kept re-latching: the game zeroes +24 every
+  machine tick during sign-in prep (two force-word re-fires 220 ms apart), and
+  the resolver runs inside that window. The trap-breaker alone is not enough.
+- Added the f754 lever: force byte +754 to 0 every tick (rate-limited log).
+  The resolver then skips the sub_82C611C0 gate entirely and answers '+xbl'.
+- Result (join log skate2_025.log, build md5 d0b0f2031bfdc459e2e9f2196b1926bd):
+  - 10:22:19 sign-in attempt (XamShowDeviceSelectorUI) ->
+  - 10:22:20.9 machine at **state 0 sub=2B6F6E6C ('+onl')**, f756=1 — FIRST
+    time the session machine ever reached the online state.
+  - Then it cycles: '+onl' ~15 s -> XGIUserSetContextEx burst ->
+    XNetUnregisterKey -> state 1 '+isp' (f756 stays 1) -> '+xbl' -> '+onl'
+    again (observed twice: 10:22:36/10:23:08 resets, then 62+62 ticks of
+    0/1 cycling). The reset cycle is likely the sign-in caller's timeout/retry
+    or a periodic re-sign; needs one more look at what posts the reset.
+- Host instance: still state 1 '+isp' f756=0 — its machine never resolved
+  because no sign-in attempt was made on the host instance.
+- UI check (screenshot 10:33): both instances at main menu, Start Skate /
+  Options / Exit all active, no error dialogs visible.
+- Deployed backups: .bak12-force24 (trap-breaker build bd8f85f8), 
+  .bak13-trapbreak (current f754 build d0b0f203) in both I:\ dirs.
+
 ## Environment notes
 - Launch both instances detached with
   `powershell Start-Process -FilePath 'I:\skate2-host\Launch Multiplayer Host.cmd'`

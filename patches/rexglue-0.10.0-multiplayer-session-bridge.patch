@@ -224,7 +224,7 @@ index 58e36a4..615bf6b 100644
  #include <netinet/in.h>
  #include <netinet/ip.h>
  #include <sys/socket.h>
-@@ -435,12 +443,266 @@ struct XnAddrStatus {
+@@ -435,12 +443,299 @@ struct XnAddrStatus {
    static const uint32_t XNET_GET_XNADDR_TROUBLESHOOT = 0x00008000;
  };
  
@@ -397,6 +397,19 @@ index 58e36a4..615bf6b 100644
 +      REXKRNL_INFO("session tick: obj={:08X} state={} sub={:08X} f692={:08X} h24={:08X} "
 +                   "f752={} f753={} f754={} f755={} f756={} f757={}",
 +                   obj, state, sub, f692, h24, f752, f753, f754, f755, f756, f757);
++
++      // Trap-breaker: the game zeroes +24 during sign-in prep (observed
++      // 20270101: re-forced 7 ms after GetServiceInfo), so the resolver can
++      // latch a '-' substate in the window before the next tick re-forces
++      // +24. States 2/4 with a '-' substate never re-resolve (AFC skips
++      // resolution and B20 only acts on '+xbl'), so force the substate to
++      // '+xbl' (0x2B78626C) to let the connect path run: f754=1 ->
++      // XNetConnect(1,+24) stub -> 0 -> state 5 -> GetConnectStatus stub
++      // -> 2 -> f757=1 -> state 6 -> '+onl'.
++      if ((state == 2 || state == 4) && (sub >> 24) == 0x2D) {
++        memory::store_and_swap<uint32_t>(sess + 688, 0x2B78626Cu);
++        REXKRNL_INFO("session trap-break +688 -> '+xbl' (state={} session={:08X})", state, obj);
++      }
 +    }
 +
 +    // netcode-revival (Skate 3 party+417 pattern): the session's EA-Nation/
@@ -428,6 +441,26 @@ index 58e36a4..615bf6b 100644
 +      if (ea_conn != nullptr && memory::load_and_swap<uint8_t>(ea_conn) != 1) {
 +        memory::store_and_swap<uint8_t>(ea_conn, 1);
 +        REXKRNL_INFO("session force-byte +757 = 1 (EA-connected marker / 'gate' query, session={:08X})", obj);
++      }
++    }
++
++    // f754 lever (20270101): the resolver (sub_82C61680) consults the +24
++    // handle gate (sub_82C611C0) only when +754==1, and the game zeroes +24
++    // repeatedly during sign-in prep (two +24 re-forces observed 220 ms
++    // apart), so the resolver re-latches '-svc' between our 10 ms re-forces.
++    // Force +754=0 so the resolver skips the gate and answers '+xbl' (link
++    // stub reports up); B20 then takes the f754==0 branch straight to 6.
++    {
++      auto* gate754 = memory->TranslateVirtual<uint8_t*>(obj + 754);
++      if (gate754 != nullptr && memory::load_and_swap<uint8_t>(gate754) != 0) {
++        memory::store_and_swap<uint8_t>(gate754, 0);
++        static std::atomic<int64_t> last754Log{0};
++        const int64_t now754 = std::chrono::duration_cast<std::chrono::nanoseconds>(
++            std::chrono::steady_clock::now().time_since_epoch()).count();
++        if (now754 - last754Log.load(std::memory_order_relaxed) >= 2'000'000'000) {
++          last754Log.store(now754, std::memory_order_relaxed);
++          REXKRNL_INFO("session force-byte +754 = 0 (resolver skips +24 gate, session={:08X})", obj);
++        }
 +      }
 +    }
 +
