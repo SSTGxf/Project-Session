@@ -1,0 +1,83 @@
+diff --git a/src/server/Handlers/FeslHandler.cs b/src/server/Handlers/FeslHandler.cs
+index 9c68123..9d1a5a9 100644
+--- a/src/server/Handlers/FeslHandler.cs
++++ b/src/server/Handlers/FeslHandler.cs
+@@ -75,6 +75,8 @@ public class FeslHandler
+             ["pnow/Start"] = HandlePlayNow,
+             ["acct/NuPS3Login"] = HandleNuPs3Login,
+             ["acct/PS3Login"] = HandleNuPs3Login,
++            ["acct/NuXBL360Login"] = HandleXbl360Login,
++            ["acct/XBL360Login"] = HandleXbl360Login,
+             ["acct/NuGetPersonas"] = HandleNuGetPersonas,
+             ["acct/NuLoginPersona"] = HandleNuLoginPersona,
+             ["acct/NuGetTos"] = HandleGetTos,
+@@ -172,7 +174,8 @@ public class FeslHandler
+ 
+     private static readonly ImmutableHashSet<string> PreAuthTransactions = ImmutableHashSet.Create(
+         "fsys/Hello", "fsys/MemCheck", "fsys/Ping", "fsys/Goodbye",
+-        "acct/NuGetTos", "acct/GetTos", "acct/NuPS3Login", "acct/PS3Login");
++        "acct/NuGetTos", "acct/GetTos", "acct/NuPS3Login", "acct/PS3Login",
++        "acct/NuXBL360Login", "acct/XBL360Login");
+ 
+     public async Task HandlePacket(Packet packet)
+     {
+@@ -930,6 +933,59 @@ public class FeslHandler
+         await _conn.SendPacket(packet);
+     }
+ 
++    private async Task HandleXbl360Login(Packet request)
++    {
++        // Xbox 360 FESL clients (e.g. skate2-360) log in directly with their
++        // XUID/gamertag instead of a signed PSN ticket. Accept the identity
++        // the client presents and create the plasma session so sign-in can
++        // complete. The 360 ticket flow is not emulated here.
++        var gamertag = request["gamertag"];
++        if (string.IsNullOrWhiteSpace(gamertag))
++            gamertag = "xbl360";
++
++        var onlineId = gamertag;
++        var creation = _sharedCache.CreatePlasmaConnectionEvicting(_conn, onlineId, clientString, partitionId);
++        _plasma = creation.Session;
++        _plasma.OnlinePlatformId = "XBL";
++
++        if (creation.Evicted is not null)
++        {
++            _logger.LogWarning(
++                "Evicted lingering session for '{name}' (partition={partition}, UID={uid}) — newest login wins",
++                onlineId, partitionId, creation.Evicted.UID);
++
++            if (!ReferenceEquals(creation.Evicted.FeslConnection, _conn))
++            {
++                try
++                {
++                    if (creation.Evicted.TheaterConnection is not null)
++                        await creation.Evicted.TheaterConnection.Terminate();
++                }
++                catch (Exception e) { _logger.LogDebug(e, "Eviction: old Theater Terminate failed"); }
++
++                try
++                {
++                    if (creation.Evicted.FeslConnection is not null)
++                        await creation.Evicted.FeslConnection.Terminate();
++                }
++                catch (Exception e) { _logger.LogDebug(e, "Eviction: old FESL Terminate failed"); }
++            }
++        }
++
++        _logger.LogInformation("XBL360 login accepted: gamertag={gamertag} xuid={xuid} -> UID={uid} lkey={lkey}",
++            gamertag, request["xuid"], _plasma.UID, _plasma.LKEY);
++
++        var loginResponseData = new Dictionary<string, string>
++        {
++            { "TXN", request.TXN },
++            { "lkey", _plasma.LKEY },
++            { "userId", _plasma.UID.ToString() }
++        };
++
++        var loginPacket = new Packet("acct", FeslTransmissionType.SinglePacketResponse, request.Id, loginResponseData);
++        await _conn.SendPacket(loginPacket);
++    }
++
+     private async Task HandleNuGetPersonas(Packet request)
+     {
+         if (_plasma is null) throw new NotImplementedException();

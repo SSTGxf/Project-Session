@@ -5,11 +5,21 @@ host/join a private room over UDP with an authenticated, encrypted pose
 exchange. The session layer is renderer-independent, so the same wire
 protocol is intended for future DX11-backend interoperability.
 
-**Status: transport + session complete; game integration pending.** Poses are
-currently synthetic (a slow orbit) on both sides. The UI (EA Nation relabel,
-Host/Join/Leave), real skater pose capture, and remote skater rendering are
-not wired yet. See [the gap analysis](../multiplayer-gap-analysis.md) for the
-full roadmap.
+**Status: EA Nation / Xbox LIVE sign-in completed on the host instance
+(2027-01-02) — multiplayer is almost playable again for the first time.**
+Two instances run side by side on one machine; the local pose bridge is
+healthy (real pose exchange, not synthetic orbits). With a locally patched
+Arcadia FESL server (`ForcePlaintext: true` plus a new `NuXBL360Login`
+handler — see `patches/arcadia-fesl-xbl360-login.patch`) and the runtime's
+WSA-error propagation fix in `NetDll_recv`, the host signs in and the
+Xbox LIVE menu is fully usable. Milestone screenshots:
+[`docs/screenshots/multiplayer-xbox-live-submenu.png`](screenshots/multiplayer-xbox-live-submenu.png)
+and
+[`docs/screenshots/multiplayer-custom-freeskate-join-public.png`](screenshots/multiplayer-custom-freeskate-join-public.png).
+Write-up: [`debug-notes/20270102-xbl360-login-accepted.md`](../debug-notes/20270102-xbl360-login-accepted.md).
+Remaining: join-instance sign-in test, cosmetic `PlasmaBlock` /
+`PlasmaRecentPlayers` association warnings, then LAN / public play.
+See [the gap analysis](../multiplayer-gap-analysis.md) for the full roadmap.
 
 ## Configuration
 
