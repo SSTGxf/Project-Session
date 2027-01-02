@@ -1188,7 +1188,7 @@ index 8778066..2aa8b04 100644
  REX_EXPORT_STUB(__imp__XamUserGetOnlineLanguageFromXUID);
  REX_EXPORT_STUB(__imp__XamUserGetOnlineXUIDFromOfflineXUID);
 diff --git a/src/system/xsocket.cpp b/src/system/xsocket.cpp
-index 2d13ac8..cb5bbff 100644
+index 2d13ac8..3874a69 100644
 --- a/src/system/xsocket.cpp
 +++ b/src/system/xsocket.cpp
 @@ -12,6 +12,7 @@
@@ -1199,22 +1199,68 @@ index 2d13ac8..cb5bbff 100644
  #include <rex/platform.h>
  #include <rex/system/kernel_state.h>
  #include <rex/system/xsocket.h>
-@@ -103,6 +104,14 @@ X_STATUS XSocket::IOControl(uint32_t cmd, uint8_t* arg_ptr) {
+@@ -103,6 +104,60 @@ X_STATUS XSocket::IOControl(uint32_t cmd, uint8_t* arg_ptr) {
  X_STATUS XSocket::Connect(N_XSOCKADDR* name, int name_len) {
    int ret = connect(native_handle_, (sockaddr*)name, name_len);
    if (ret < 0) {
 +#if REX_PLATFORM_WIN32
 +    int err = WSAGetLastError();
++    if (err == WSAEWOULDBLOCK || err == WSAEINPROGRESS) {
++      // The guest put the socket in non-blocking mode (ioctlsocket FIONBIO).
++      // A non-blocking TCP connect returns WSAEWOULDBLOCK immediately even
++      // though the handshake is proceeding; the game's sign-in caller treats
++      // a negative return as a hard failure and gives up after ~16 s, so we
++      // wait for the connect to finish here and report the real result.
++      fd_set write_fds;
++      FD_ZERO(&write_fds);
++      FD_SET(static_cast<SOCKET>(native_handle_), &write_fds);
++      timeval tv;
++      tv.tv_sec = 15;
++      tv.tv_usec = 0;
++      int sel = select(0, nullptr, &write_fds, nullptr, &tv);
++      if (sel > 0) {
++        int so_error = 0;
++        int so_len = sizeof(so_error);
++        getsockopt(static_cast<SOCKET>(native_handle_), SOL_SOCKET, SO_ERROR,
++                   reinterpret_cast<char*>(&so_error), &so_len);
++        REXKRNL_INFO("XSocket::Connect(handle={}) async connect finished: SO_ERROR={}",
++                     (uint32_t)native_handle_, so_error);
++        return so_error == 0 ? X_STATUS_SUCCESS : X_STATUS_UNSUCCESSFUL;
++      }
++      REXKRNL_INFO("XSocket::Connect(handle={}) async connect did not complete: select={}",
++                   (uint32_t)native_handle_, sel);
++      return X_STATUS_UNSUCCESSFUL;
++    }
 +    REXKRNL_INFO("XSocket::Connect(handle={}, len={}) FAILED: WSA error {}",
 +                 (uint32_t)native_handle_, name_len, err);
 +#else
++    if (errno == EINPROGRESS) {
++      fd_set write_fds;
++      FD_ZERO(&write_fds);
++      FD_SET(native_handle_, &write_fds);
++      timeval tv;
++      tv.tv_sec = 15;
++      tv.tv_usec = 0;
++      int sel = select(native_handle_ + 1, nullptr, &write_fds, nullptr, &tv);
++      if (sel > 0) {
++        int so_error = 0;
++        socklen_t so_len = sizeof(so_error);
++        getsockopt(native_handle_, SOL_SOCKET, SO_ERROR, &so_error, &so_len);
++        REXKRNL_INFO("XSocket::Connect(handle={}) async connect finished: SO_ERROR={}",
++                     (uint32_t)native_handle_, so_error);
++        return so_error == 0 ? X_STATUS_SUCCESS : X_STATUS_UNSUCCESSFUL;
++      }
++      REXKRNL_INFO("XSocket::Connect(handle={}) async connect did not complete: select={}",
++                   (uint32_t)native_handle_, sel);
++      return X_STATUS_UNSUCCESSFUL;
++    }
 +    REXKRNL_INFO("XSocket::Connect(handle={}, len={}) FAILED: errno {}",
 +                 (uint32_t)native_handle_, name_len, errno);
 +#endif
      return X_STATUS_UNSUCCESSFUL;
    }
  
-@@ -112,6 +121,10 @@ X_STATUS XSocket::Connect(N_XSOCKADDR* name, int name_len) {
+@@ -112,6 +167,10 @@ X_STATUS XSocket::Connect(N_XSOCKADDR* name, int name_len) {
  X_STATUS XSocket::Bind(N_XSOCKADDR_IN* name, int name_len) {
    int ret = bind(native_handle_, (sockaddr*)name, name_len);
    if (ret < 0) {
